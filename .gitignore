@@ -1,0 +1,28 @@
+# Segredos (regra 2 do CLAUDE.md): certificado A1 e senha nunca no repositório
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Dados reais: numeração, XMLs emitidos e as notas (JSON) com dados de clientes.
+# Backup próprio, fora do git. Exemplos fictícios ficam em exemplos/.
+dados/
+*.sqlite3*
+
+# Python e ferramentas
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# IDE e sistema
+.idea/
+.DS_Store

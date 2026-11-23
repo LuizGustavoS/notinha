@@ -1,0 +1,14 @@
+{
+  "competencia": "2026-11-23",
+  "valor": "1500.00",
+  "servico": {
+    "codigo_tributacao_nacional": "010101",
+    "descricao": "Serviço de exemplo - ajustar código e descrição com o contador"
+  },
+  "tomador": {
+    "documento": "11.444.777/0001-61",
+    "nome": "CLIENTE EXEMPLO LTDA",
+    "email": "financeiro@exemplo.com.br"
+  },
+  "iss_retido_pelo_tomador": false
+}

@@ -1,0 +1,50 @@
+[project]
+name = "notinha"
+version = "0.1.0"
+description = "Emissão de NFS-e Nacional (Sefin Nacional) para ME/EPP do Simples Nacional"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # nfelib FIXADA: a 3.x trouxe os bindings do leiaute 1.01 e quebrou quem usava 1.00.
+    # Só suba de versão depois de rodar os testes e uma emissão em homologação.
+    # A 3.3.0 segue o XSD de PRODUÇÃO RESTRITA (NT 009, 20/10/2026), não o de produção
+    # (NT 004): ver "Contexto fiscal" no CLAUDE.md antes de emitir em produção.
+    "nfelib==3.3.0",
+    "lxml>=5.2",
+    "cryptography>=43",
+    "requests>=2.32",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "reportlab>=4.2",
+]
+
+[project.scripts]
+notinha = "notinha.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-requests",
+    "lxml-stubs",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
