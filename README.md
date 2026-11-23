@@ -3,6 +3,8 @@
 Emite as notas fiscais de serviço da própria empresa (ME/EPP do Simples Nacional) direto na
 API da **Sefin Nacional**, pela linha de comando. Uso interno, não é produto.
 
+**Passo a passo de instalação e uso, do CLI e do MCP:** [docs/instalacao-e-uso.md](docs/instalacao-e-uso.md)
+
 ```mermaid
 flowchart LR
     J["📄 nota.json<br/>(o que você preenche)"] --> D["✍️ DPS assinada<br/>certificado A1"]
@@ -26,8 +28,9 @@ flowchart LR
 5. [Cancelamento](#5-cancelamento)
 6. [O PDF da nota (DANFSe)](#6-o-pdf-da-nota-danfse)
 7. [Acervo de notas: sincronizar, importar e listar](#7-acervo-de-notas-sincronizar-importar-e-listar)
-8. [A pasta `dados/`: notas, banco de numeração e XMLs](#8-a-pasta-dados-notas-banco-de-numeração-e-xmls)
-9. [Desenvolvimento](#9-desenvolvimento)
+8. [Pelo Claude: servidor MCP e agente](#8-pelo-claude-servidor-mcp-e-agente)
+9. [A pasta `dados/`: notas, banco de numeração e XMLs](#9-a-pasta-dados-notas-banco-de-numeração-e-xmls)
+10. [Desenvolvimento](#10-desenvolvimento)
 
 ---
 
@@ -250,7 +253,48 @@ uv run notinha listar --canceladas
 
 ---
 
-## 8. A pasta `dados/`: notas, banco de numeração e XMLs
+## 8. Pelo Claude: servidor MCP e agente
+
+No Claude Code, aberto nesta pasta, dá para pedir em português: *"quanto faturei em
+novembro?"*, *"gera o PDF da nota 3"*, *"emite a nota da RJ Corretora"*. Quem atende é o
+agente **notinha** (`.claude/agents/notinha.md`), usando as ferramentas do servidor MCP
+(`notinha-mcp`, registrado em `.mcp.json`). Na primeira vez, o Claude Code pede para aprovar o
+servidor do projeto.
+
+| Ferramentas | Quando pedem aprovação |
+|---|---|
+| `listar_notas`, `detalhar_nota`, `listar_rascunhos`, `previa`, `consultar_municipio`, `sincronizar`, `reconciliar`, `salvar_rascunho`, `gerar_danfse` | nunca: não emitem nada |
+| `emitir_nota`, `cancelar_nota`, `descartar_dps` | **sempre**: o Claude Code mostra os parâmetros e espera o seu "sim" |
+
+**As travas da emissão**, de fora para dentro:
+
+```mermaid
+flowchart LR
+    A["agente<br/>prévia + seu sim"] --> P["Claude Code<br/>janela de aprovação"]
+    P --> H["hook<br/>auditoria + produção"]
+    H --> S["servidor MCP<br/>NFS_MCP_PRODUCAO"]
+    S --> E["servico.Emissor<br/>mesmas regras do CLI"]
+```
+
+1. **Agente:** sempre mostra a prévia (tomador, valor, serviço, **ambiente**) e pede confirmação;
+   nunca inventa código de serviço; envio sem resposta vira `reconciliar`, nunca uma nova
+   emissão.
+2. **Aprovação:** cada emissão, cancelamento ou descarte abre a janela do Claude Code
+   (`.claude/settings.json`). Em modos que aprovam tudo sozinhos, ela não aparece: por isso
+   existem as duas travas seguintes.
+3. **Hook** (`.claude/hooks/trava_notinha.py`): registra toda tentativa em
+   `dados/auditoria-mcp.jsonl` e barra produção sem liberação, antes de a ferramenta rodar.
+4. **Servidor:** produção pelo MCP só com **`NFS_MCP_PRODUCAO=true` no `.env`** e
+   `confirmo_producao` na chamada. Desligado por padrão; quem liga é você, no `.env`, que o
+   agente não consegue editar. As ferramentas de escrita usam sempre o ambiente do `.env`.
+
+> **⚠️ Mantenha `NFS_MCP_PRODUCAO` desligado** até a NT 009 entrar em produção (ver
+> "Contexto fiscal" no [CLAUDE.md](CLAUDE.md)). O CLI não depende dessa variável: nele, a trava
+> continua sendo o `--confirmo-producao`.
+
+---
+
+## 9. A pasta `dados/`: notas, banco de numeração e XMLs
 
 Tudo o que é real e tem dado de cliente fica aqui, fora do git e num backup só.
 
@@ -335,7 +379,7 @@ tar czf ~/Backups/notinha-dados-$(date +%F).tar.gz dados
 
 ---
 
-## 9. Desenvolvimento
+## 10. Desenvolvimento
 
 ```bash
 uv run pytest                                  # testes (sem rede)

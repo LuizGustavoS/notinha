@@ -23,7 +23,7 @@ from .cliente import (
 )
 from .config import Config
 from .danfse import Situacao, desenhar, montar
-from .erros import EmissaoIndeterminada, EventoIndeterminado, NfsError
+from .erros import EmissaoIndeterminada, EventoIndeterminado, NfsError, descrever_validacao
 from .evento import MotivoCancelamento
 from .modelos import Nota
 from .registro import NotaRegistrada, Papel, Registro, Status
@@ -142,26 +142,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 3
     except ValidationError as exc:
-        print(f"ERRO: {_descrever(exc)}", file=sys.stderr)
+        print(f"ERRO: {descrever_validacao(exc)}", file=sys.stderr)
         return 1
     except NfsError as exc:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 1
-
-
-def _descrever(exc: ValidationError) -> str:
-    """Erros de validação SEM o valor recebido.
-
-    O `str()` padrão do pydantic mostra o input, e o input do Config inclui a senha do
-    certificado (regra 2 do CLAUDE.md).
-    """
-    linhas = []
-    for erro in exc.errors(include_url=False, include_input=False):
-        campo = ".".join(str(parte) for parte in erro["loc"])
-        if exc.title == "Config" and campo:
-            campo = f"NFS_{campo.upper()}"
-        linhas.append(f"  {campo or exc.title}: {erro['msg']}")
-    return f"{exc.title} inválido:\n" + "\n".join(linhas)
 
 
 def _executar(args: argparse.Namespace) -> int:

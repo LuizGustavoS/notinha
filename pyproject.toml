@@ -16,10 +16,12 @@ dependencies = [
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
     "reportlab>=4.2",
+    "mcp>=1.9",
 ]
 
 [project.scripts]
 notinha = "notinha.cli:main"
+notinha-mcp = "notinha.servidor_mcp:main"
 
 [dependency-groups]
 dev = [

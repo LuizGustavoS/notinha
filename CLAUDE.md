@@ -38,7 +38,10 @@ Sefin Nacional. Uso interno: emitir as notas da própria empresa, não é produt
 
 1. **Nunca emitir nem cancelar em produção sem o Luiz pedir explicitamente.** Testes e
    desenvolvimento só em `NFS_AMBIENTE=homologacao`. A CLI exige `--confirmo-producao` em
-   produção (`emitir` e `cancelar`); não contornar.
+   produção (`emitir` e `cancelar`); não contornar. Pelo MCP/agente, produção exige também
+   `NFS_MCP_PRODUCAO=true` no `.env` (só o Luiz liga), passa pelo hook
+   `.claude/hooks/trava_notinha.py` e pela aprovação do Claude Code (`ask` em
+   `.claude/settings.json`). Não afrouxar nenhuma dessas travas sem o Luiz pedir.
 2. **Certificado A1 e senha nunca no repositório**, em log, em mensagem de erro ou em fixture.
    `.pfx`, `.p12`, `.pem` e `.env` estão no `.gitignore`.
 3. **A chave privada não fica em disco.** `transporte.py` grava só um PEM cifrado com senha
@@ -71,6 +74,7 @@ Sefin Nacional. Uso interno: emitir as notas da própria empresa, não é produt
 | `registro.py` | SQLite: numeração e status das DPS (`dps`), acervo de notas (`nfse`), último NSU (`distribuicao`); grava os XMLs |
 | `servico.py` | Orquestra emissão, idempotência e reconciliação |
 | `danfse.py` | DANFSe (PDF) pela NT 008 v1.02, só a partir do XML autorizado (reportlab) |
+| `servidor_mcp.py` | Servidor MCP (`notinha-mcp`): as funções do CLI como ferramentas para o agente `.claude/agents/notinha.md`, com a trava de produção |
 | `cli.py` | `uv run notinha certificado|previa|emitir|consultar|reconciliar|descartar|cancelar|municipio|danfse|sincronizar|importar|listar` |
 
 ## Comandos

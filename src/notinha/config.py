@@ -43,6 +43,9 @@ class Config(BaseSettings):
     sefin_url: str | None = None  # sobrescreve a URL padrão do ambiente
     adn_url: str | None = None  # idem, para o ADN
     timeout: int = 60
+    # Produção pelas ferramentas do MCP (agente). Desligada por padrão; quem liga é você, no
+    # .env. O CLI não depende disto: lá a trava é o --confirmo-producao.
+    mcp_producao: bool = False
 
     @field_validator("cnpj")
     @classmethod

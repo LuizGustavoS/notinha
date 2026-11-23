@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from pydantic import ValidationError
+
 
 class NfsError(Exception):
     """Base de todos os erros do projeto."""
@@ -87,3 +89,18 @@ class ErroComunicacao(NfsError):
 
     def __str__(self) -> str:
         return f"Erro de comunicação (HTTP {self.status_code}): {self.motivo}"
+
+
+def descrever_validacao(exc: ValidationError) -> str:
+    """Erros de validação SEM o valor recebido.
+
+    O `str()` padrão do pydantic mostra o input, e o input do Config inclui a senha do
+    certificado (regra 2 do CLAUDE.md).
+    """
+    linhas = []
+    for erro in exc.errors(include_url=False, include_input=False):
+        campo = ".".join(str(parte) for parte in erro["loc"])
+        if exc.title == "Config" and campo:
+            campo = f"NFS_{campo.upper()}"
+        linhas.append(f"  {campo or exc.title}: {erro['msg']}")
+    return f"{exc.title} inválido:\n" + "\n".join(linhas)
