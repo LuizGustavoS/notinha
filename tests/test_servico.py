@@ -183,7 +183,7 @@ def test_falha_antes_do_post_vira_nao_enviada(
         em.emitir(nota)
     assert sefin.posts == 0
     assert em.registro.pendentes() == []  # nada a conferir na Sefin
-    assert em.registro.proximo_numero("homologacao", "1") == 2  # número não volta
+    assert em.registro.proximo_numero("1") == 2  # número não volta
 
 
 def test_reconciliar_segue_apos_falha_de_comunicacao(

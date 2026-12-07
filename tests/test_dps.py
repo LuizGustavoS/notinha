@@ -41,14 +41,36 @@ def test_campos_do_simples(nota: Nota, prestador: DadosPrestador, certificado: C
     assert doc.findtext(".//n:indTotTrib", namespaces=NS) == "0"
 
 
-def test_tomador_cnpj_alfanumerico_valida_no_xsd(
+def test_tomador_cnpj_alfanumerico_fora_do_xsd_de_producao(
     nota: Nota, prestador: DadosPrestador, certificado: Certificado
 ) -> None:
+    # O pacote de produção (20260209) só aceita CNPJ numérico ([0-9]{14}); o alfanumérico
+    # chega com a NT 009. Até lá a Sefin recusa essa DPS (E1235): emitir pelo Emissor Web.
     alfa = nota.model_copy(update={"tomador": Tomador(documento="12.ABC.345/01DE-35", nome="X")})
     schema = etree.XMLSchema(etree.parse(str(XSD)))
     doc = _dps(alfa, prestador, certificado)
-    assert schema.validate(doc), schema.error_log
     assert doc.findtext(".//n:toma/n:CNPJ", namespaces=NS) == "12ABC34501DE35"
+    assert not schema.validate(doc)
+    assert "CNPJ" in str(schema.error_log.last_error)
+
+
+def test_pis_cofins_csll_nao_retidos(
+    nota: Nota, prestador: DadosPrestador, certificado: Certificado
+) -> None:
+    # Igual ao Emissor Web: o DANFSe mostra "0 - PIS/COFINS/CSLL Não Retidos".
+    doc = _dps(nota, prestador, certificado)
+    pc = doc.find(".//n:trib/n:tribFed/n:piscofins", namespaces=NS)
+    assert pc is not None
+    assert pc.findtext("n:CST", namespaces=NS) == "00"
+    assert pc.findtext("n:tpRetPisCofins", namespaces=NS) == "0"
+
+
+def test_sem_finnfse_na_raiz(
+    nota: Nota, prestador: DadosPrestador, certificado: Certificado
+) -> None:
+    # No pacote de produção o finNFSe só existe dentro do grupo IBSCBS (ver dps.py).
+    doc = _dps(nota, prestador, certificado)
+    assert doc.find("n:infDPS/n:finNFSe", namespaces=NS) is None
 
 
 def test_percentual_simples(nota: Nota, certificado: Certificado) -> None:

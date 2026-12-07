@@ -71,7 +71,9 @@ def construir_dps(
         nDPS=str(numero),
         dCompet=nota.competencia.isoformat(),
         tpEmit=ts.TsemitenteDps.VALUE_1,  # emitente = prestador
-        finNFSe=ts.TsrtcfinNfse.VALUE_0,  # NFS-e regular
+        # Sem finNFSe na raiz: no pacote de produção (20260209) ele só existe dentro do grupo
+        # IBSCBS, que o Simples ainda não preenche. A NT 009 o leva para a raiz da infDPS;
+        # voltar com ele quando a NT 009 entrar em produção.
         cLocEmi=prestador.municipio_ibge,
         prest=tc.TcinfoPrestador(
             CNPJ=prestador.cnpj,
@@ -107,6 +109,16 @@ def construir_dps(
                         else ts.TstipoRetIssqn.VALUE_1
                     ),
                     pAliq=_dec(nota.aliquota_iss) if nota.aliquota_iss is not None else None,
+                ),
+                # Mesmo grupo que o Emissor Web gera para a empresa (NFS-e de 09/11/2026):
+                # CST 00 (nenhum) e tpRetPisCofins 0 ("PIS/COFINS/CSLL Não Retidos"). Sem ele o
+                # DANFSe sai com a descrição das contribuições sociais em branco. Retenção de
+                # PIS/COFINS/CSLL pelo tomador não é tratada: se aparecer, falar com o contador.
+                tribFed=tc.TctribFederal(
+                    piscofins=tc.TctribOutrosPisCofins(
+                        CST=ts.TstipoCst.VALUE_00,
+                        tpRetPisCofins=ts.TstipoRetPiscofins.VALUE_0,
+                    )
                 ),
                 totTrib=(
                     tc.TctribTotal(pTotTribSN=_dec(prestador.percentual_simples))

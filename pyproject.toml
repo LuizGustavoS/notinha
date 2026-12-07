@@ -7,9 +7,11 @@ requires-python = ">=3.11"
 dependencies = [
     # nfelib FIXADA: a 3.x trouxe os bindings do leiaute 1.01 e quebrou quem usava 1.00.
     # Só suba de versão depois de rodar os testes e uma emissão em homologação.
-    # A 3.3.0 segue o XSD de PRODUÇÃO RESTRITA (NT 009, 20/10/2026), não o de produção
-    # (NT 004): ver "Contexto fiscal" no CLAUDE.md antes de emitir em produção.
-    "nfelib==3.3.0",
+    # A 3.2.0 traz o pacote de PRODUÇÃO (esquemas-xsd-v1.01-20260209, o que a página
+    # "Documentação Atual" aponta em 07/12/2026). A 3.3.x e a 3.4.0 seguem a produção restrita
+    # (NT 009 release 1) e a Sefin de produção recusaria a DPS com E1235.
+    # Ver "Contexto fiscal" no CLAUDE.md antes de mudar.
+    "nfelib==3.2.0",
     "lxml>=5.2",
     "cryptography>=43",
     "requests>=2.32",

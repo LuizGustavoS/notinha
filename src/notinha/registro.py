@@ -146,10 +146,16 @@ class Registro:
             if coluna not in colunas:
                 self._db.execute(f"ALTER TABLE dps ADD COLUMN {coluna} TEXT")
 
-    def proximo_numero(self, ambiente: str, serie: str) -> int:
+    def proximo_numero(self, serie: str) -> int:
+        """Próximo número da série, contando os DOIS ambientes.
+
+        O Id da DPS (cMun + CNPJ + série + nDPS) não tem o ambiente: com numeração por
+        ambiente, a nº 1 da produção teria o mesmo Id da nº 1 da homologação e a reserva
+        falharia (id_dps é UNIQUE). Contar a série inteira deixa um buraco na sequência de
+        cada ambiente, o que a Sefin aceita; o que ela recusa é número repetido.
+        """
         (atual,) = self._db.execute(
-            "SELECT COALESCE(MAX(numero), 0) FROM dps WHERE ambiente=? AND serie=?",
-            (ambiente, serie),
+            "SELECT COALESCE(MAX(numero), 0) FROM dps WHERE serie=?", (serie,)
         ).fetchone()
         return int(atual) + 1
 
@@ -160,7 +166,7 @@ class Registro:
         agora = _agora()
         self._db.execute("BEGIN IMMEDIATE")
         try:
-            numero = self.proximo_numero(ambiente, serie)
+            numero = self.proximo_numero(serie)
             id_dps = id_por_numero(numero)
             self._db.execute(
                 "INSERT INTO dps (serie, numero, id_dps, ambiente, status, criado_em, "

@@ -906,15 +906,15 @@ wheels = [
 
 [[package]]
 name = "nfelib"
-version = "3.3.0"
+version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lxml" },
     { name = "xsdata" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/61/cf/2d686d164e6c0eba5937e0f85fbec3d9d1e85eca36b8552d80005beef867/nfelib-3.3.0.tar.gz", hash = "sha256:f9516531980ead7a13f86f93f1e73fc5caeed907d3a2c7ed19804e1e6c2bd514", size = 880127, upload-time = "2026-11-05T23:27:47.679Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/17/f846ea3e8ef0690292967c9e4fc61811121a5f6b53e765bd97a4e92ed9a3/nfelib-3.2.0.tar.gz", hash = "sha256:c07a7ef18a69288136f7f5a791ea2b9949dcbb31e32d54dafef4bc95e205b9a2", size = 867526, upload-time = "2026-10-16T16:44:41.957Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/dd/65f16555852dbbb4d9847cb4b2fb0e2c5fabc119d634f1398f53d602a5f7/nfelib-3.3.0-py3-none-any.whl", hash = "sha256:2078bab6ebb17600cde7315535c9b8d5d91feff05752386e2a78cf2af8c7aca1", size = 1269956, upload-time = "2026-11-05T23:27:45.971Z" },
+    { url = "https://files.pythonhosted.org/packages/36/ed/b7a8034f613bad37ebc3f599efb5f8f450813fe68ab0cb78a1cf05112b64/nfelib-3.2.0-py3-none-any.whl", hash = "sha256:fbde31b31617e0f1865c3674d953ea4a4424c2dea5aaef001a73c188ec283be2", size = 1262923, upload-time = "2026-10-16T16:44:39.666Z" },
 ]
 
 [[package]]
@@ -946,7 +946,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=43" },
     { name = "lxml", specifier = ">=5.2" },
     { name = "mcp", specifier = ">=1.9" },
-    { name = "nfelib", specifier = "==3.3.0" },
+    { name = "nfelib", specifier = "==3.2.0" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },
     { name = "reportlab", specifier = ">=4.2" },
@@ -1629,8 +1629,8 @@ name = "uvicorn"
 version = "0.54.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click" },
-    { name = "h11" },
+    { name = "click", marker = "python_full_version < '3.12' or python_full_version >= '3.14' or sys_platform != 'emscripten'" },
+    { name = "h11", marker = "python_full_version < '3.12' or python_full_version >= '3.14' or sys_platform != 'emscripten'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/da/34/30e9280707135d2cfc589dfff3cb796bd07a3aeb1a3e415ba09dd89d7bb4/uvicorn-0.54.0.tar.gz", hash = "sha256:a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620", size = 112283, upload-time = "2026-09-25T06:52:37.601Z" }
 wheels = [

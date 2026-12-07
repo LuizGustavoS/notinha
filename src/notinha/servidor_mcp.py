@@ -222,7 +222,7 @@ def previa(arquivo: str) -> dict[str, Any]:
         emissor.previa(nota)
     except NfsError as exc:
         raise ToolError(str(exc)) from None
-    proximo = emissor.registro.proximo_numero(cfg.ambiente, cfg.serie_dps)
+    proximo = emissor.registro.proximo_numero(cfg.serie_dps)
     return {
         "arquivo": arquivo,
         "ambiente": cfg.ambiente,

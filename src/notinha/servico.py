@@ -93,7 +93,7 @@ class Emissor:
 
     def previa(self, nota: Nota) -> bytes:
         """DPS assinada com o próximo número, SEM reservar nem enviar."""
-        numero = self.registro.proximo_numero(self.config.ambiente, self.config.serie_dps)
+        numero = self.registro.proximo_numero(self.config.serie_dps)
         return self._montar(nota, numero)
 
     def emitir(self, nota: Nota) -> RespostaEmissao:
